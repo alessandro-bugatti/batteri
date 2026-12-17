@@ -8,6 +8,7 @@ import java.util.Random;
  * @author Alessandro Bugatti
  */
 public class Food {
+    private static final int FOOD_DIMENSION = 50;
 
     /**
      * Matrice del cibo
@@ -72,15 +73,15 @@ public class Food {
                 distributionMethod = Food::squareDistribution;
         }
         Food.foodQuantity = foodQuantity;
-        Food.foodDimension = 50;
+        Food.foodDimension = FOOD_DIMENSION;
     }
 
     /**
      * Distribuisce il cibo secondo una distribuzione quadrata
      */
     private static void squareDistribution() {
-        int randx = random.nextInt(width - foodDimension);
-        int randy = random.nextInt(height - foodDimension);
+        int randx = random.nextInt(width - foodDimension + 1);
+        int randy = random.nextInt(height - foodDimension + 1);
         for (int i = 0; i < foodQuantity; i++) {
             food[random.nextInt(foodDimension) + randx][random.nextInt(foodDimension) + randy] = true;
         }
@@ -91,7 +92,7 @@ public class Food {
      */
     private static void randomDistribution() {
         for (int i = 0; i < foodQuantity; i++) {
-            food[random.nextInt(width - 1)][random.nextInt(height - 1)] = true;
+            food[random.nextInt(width)][random.nextInt(height)] = true;
         }
     }
 
@@ -221,29 +222,41 @@ public class Food {
         /**
          * Larghezza della matrice
          */
-        private static int width;
+        private final int width;
         /**
          * Altezza della matrice
          */
-        private static int height;
+        private final int height;
         /**
          * Tipo di distribuzione da effettuare
          */
-        private static Distribution distributionType;
+        private final Distribution distributionType;
         /**
          * Quantità di cibo prodotta, nei modi definiti in {distributionType}
          */
-        private static int foodQuantity;
+        private final int foodQuantity;
         /**
          * flag, true se l'oggetto è già stato istanziato
          */
         private static boolean istanziato = false;
 
         public Builder(int w, int h, Distribution dt, int fq) {
-            Builder.width = w;
-            Builder.height = h;
-            Builder.distributionType = dt;
-            Builder.foodQuantity = fq;
+            if (dt == null) {
+                throw new IllegalArgumentException("Distribution cannot be null");
+            }
+            if (w <= 0 || h <= 0) {
+                throw new IllegalArgumentException("Terrain dimensions must be positive");
+            }
+            if (dt != Distribution.RANDOM && (w < FOOD_DIMENSION || h < FOOD_DIMENSION)) {
+                throw new IllegalArgumentException("The terrain must be at least 50 by 50 for this distribution");
+            }
+            if (fq < 0) {
+                throw new IllegalArgumentException("Food quantity cannot be negative");
+            }
+            this.width = w;
+            this.height = h;
+            this.distributionType = dt;
+            this.foodQuantity = fq;
         }
 
         /**
@@ -251,14 +264,17 @@ public class Food {
          * (utilizzato nel main form per creare il cibo)
          *
          * @return riferimento al cibo
-         * @throws NullPointerException
+         * @throws IllegalStateException if a Food instance has already been built
          */
-        synchronized public Food build() throws NullPointerException {
-            if (!Builder.istanziato) {
+        public Food build() {
+            synchronized (Builder.class) {
+                if (Builder.istanziato) {
+                    throw new IllegalStateException("Food can only be built once");
+                }
+                Food builtFood = new Food(this.width, this.height, this.distributionType, this.foodQuantity);
                 Builder.istanziato = true;
-                return new Food(width, height, distributionType, foodQuantity);
+                return builtFood;
             }
-            return null;
         }
     }
 }
