@@ -41,7 +41,7 @@ public class Terrain extends JPanel {
         for (Iterator<Batterio> i = batteri.iterator(); i.hasNext();) {
             Batterio batterio = i.next();
             g.setColor(sfondo);
-            g.fillRect(batterio.getX(), batterio.getY(), 2, 2);
+            g.fillRect(batterio.getX(), batterio.getY(), 5, 5);
             batterio.run();
             String bacteriaType = batterio.getClass().getSimpleName();
             if (batterio.isDead()) {

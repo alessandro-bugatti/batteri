@@ -18,7 +18,7 @@ Il vincitore sarà decretato al termine della simulazione come l'unico batterio 
 
 Il metodo principale è **move()**, dentro di esso bisogna implementare la strategia migliore affinché raggiunga il cibo prima degli avversari, cosi da sopravvivere più a lungo e riprodursi
 
-I metodi secondari sono **il costruttore** e **clone()** che possono ()o meno) implementare strategie più efficienti per essere i più competitivi possibile
+I metodi secondari sono **il costruttore** e **clone()** che possono (o meno) implementare strategie più efficienti per essere i più competitivi possibile
 
 ## Consigli
 
@@ -36,6 +36,6 @@ Si possono utilizzare i metodi (statici) delle classi:
 
 per avere più dati sull'arena e potersi muovere con più "intelligenza"
 
-è completamente inutile modificare le altre classi del progetto siccome verranno utilizzate quelle di defaut, modificandole si otterranno vantaggi solo nella propria sim
+è completamente inutile modificare le altre classi del progetto siccome verranno utilizzate quelle di defaut, modificandole si otterranno vantaggi solo nella propria simulazione.
 
 

@@ -37,7 +37,21 @@ abstract public class Batterio implements Cloneable {
      * Cicli riproduttivi del batterio dalla prima clonazione in poi
      */
     private final static int REPRODUCTIVE_LOOPS = 200;
-
+    /**
+     * Costo aggiuntivo per spostamenti più alti di uno: è un esponente
+     * che va ad applicarsi al costo, in modo che lo spostamento di un pixel
+     * ha costo 1, mentre se lo spostamento è più alto, essendo elevato
+     * a un esponente maggiore di 1, tende a crescere più velocemente,
+     * costringendo a valutare il tradeoff tra spostamento veloce e
+     * costo per spostarsi.
+     * Per fare un esempio, con EXP_COST = 1.3
+     * 1    ->      1
+     * 5    ->      8
+     * 10   ->      19
+     * 20   ->      49
+     * 50   ->      161
+     */
+    private final static double EXP_COST = 1.3;
     /**
      * Contiene la vita del batterio, arrivata a zero il batterio muore
      */
@@ -74,7 +88,7 @@ abstract public class Batterio implements Cloneable {
      * Inserisce il riferimento al cibo
      * @param food
      */
-    public static void setFood(Food food) {
+    public final static void setFood(Food food) {
         if (Batterio.food == null)
             Batterio.food = food;
     }
@@ -131,9 +145,9 @@ abstract public class Batterio implements Cloneable {
         }
         this.eat(); //Mangia l'eventuale cibo
         this.age--; //Il batterio invecchia
-        //Diminuisce la sua salute in funzione dello spostamento effettuato secondo una metrica Manhattan
+        //Diminuisce la sua salute in funzione dello spostamento effettuato secondo una metrica di Euclide modificata
         //https://it.wikipedia.org/wiki/Geometria_del_taxi
-        int effort = Math.abs(getX() - xPrevious) + Math.abs(getY() - yPrevious);
+        int effort = (int)Math.abs(Math.pow(getX() - xPrevious, EXP_COST)) + (int)Math.abs(Math.pow(getY() - yPrevious, EXP_COST));
         health -= effort;
         //Diminuisce il tempo per la riproduzione, solo se si è mosso, altrimenti no
         if (effort != 0) {

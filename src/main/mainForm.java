@@ -1,7 +1,7 @@
 package main;
 
+import java.awt.*;
 import java.awt.event.ActionEvent;
-import java.awt.Color;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
@@ -53,15 +53,15 @@ public class mainForm extends javax.swing.JFrame {
             InstantiationException, IllegalAccessException, IllegalArgumentException,
             InvocationTargetException, IOException, URISyntaxException {
         initComponents();
-        Food food = new Food.Builder(1024, 640, Food.Distribution.SQUARE, 500).build();
+        Food food = new Food.Builder(1024, 640, Food.Distribution.SQUARE, 1000).build();
         Batterio.setFood(food);
         inizializzaBatteri();
         this.jPanelTerrain.add(new Terrain(
-                batteri,
-                jPanelTerrain.getBackground(),
-                numeroBatteri,
-                coloreBatteri
-        )
+                        batteri,
+                        jPanelTerrain.getBackground(),
+                        numeroBatteri,
+                        coloreBatteri
+                )
         );
 
         //codice eseguito quando viene premuto il pulsante 'start'
@@ -93,7 +93,7 @@ public class mainForm extends javax.swing.JFrame {
             jPanelTerrain.repaint(); //ridisegno del campo di gara
         });
         //Timer per l'aggiunta di cibo
-        timerUpdateFood = new Timer(1000, (ActionEvent e) -> {
+        timerUpdateFood = new Timer(500, (ActionEvent e) -> {
             food.toggle();
         });
         //timerUpdateFood.setRepeats(true);
@@ -110,6 +110,9 @@ public class mainForm extends javax.swing.JFrame {
                     values.remove(i); //non aggiorna più la label per non creare problemi grafici
                     nomiBatteri.remove(i);
                     i--;
+                    timerUpdateSimulation.stop();
+                    timerUpdateResult.stop();
+                    timerUpdateFood.stop();
                 }
             }
         });
@@ -159,20 +162,25 @@ public class mainForm extends javax.swing.JFrame {
         ArrayList<Color> colori = new ArrayList<>();
         colori.add(Color.RED);
         colori.add(Color.BLUE);
+        colori.add(new Color(85,104,50));
+
+        colori.add(Color.BLACK);
+        colori.add(Color.MAGENTA);
+        colori.add(new Color(255,117,20));
+        colori.add(Color.CYAN);
         colori.add(Color.GREEN);
         colori.add(Color.YELLOW);
-        colori.add(Color.MAGENTA);
-        colori.add(Color.ORANGE);
-        colori.add(Color.PINK);
-        colori.add(Color.CYAN);
+
+
         colori.add(Color.DARK_GRAY);
         colori.add(Color.GRAY);
-        colori.add(Color.BLACK);
+
         colori.add(Color.LIGHT_GRAY);
         //array temporaneo per contenere i tempi di esecuzione dei batteri, per effettuare la media
         int tempiEsecuzione[] = new int[nomiBatteri.size()];
-        /* Cerca classi non valide (tutte le classi che non ereditano da Batterio)
-        appartenenti alla lista nomiBatteri, quindi vengono eliminate */
+        /* Fa una stima dei tempi di esecuzione e cerca classi non valide (tutte le classi che non ereditano da Batterio)
+        appartenenti alla lista nomiBatteri, che quindi vengono eliminate */
+        final int ITERATION = 1;
         for (int i = 0; i < NUMEROBATTERIINIZIALI; i++) {
             for (int j = 0; j < nomiBatteri.size(); j++) {
                 try {
@@ -181,7 +189,9 @@ public class mainForm extends javax.swing.JFrame {
                             .newInstance());
                     //Recupero dei tempi di esecuzione
                     long start = System.nanoTime();
-                    batteri.get(j).run();
+                    for (int k = 0; k < ITERATION ; k++) {
+                        batteri.get(nomiBatteri.size() * i + j).run();
+                    }
                     tempiEsecuzione[j] += System.nanoTime() - start;
                 } catch (Exception e) {
                     System.out.println(nomiBatteri.get(j) + " has been removed (" + e + ')');
@@ -210,28 +220,29 @@ public class mainForm extends javax.swing.JFrame {
         System.out.println(numeroBatteri.size() + " bacteria approved: ");
         //stampa il tempo medio (in nanosecondi) di esecuzione di ciascun batterio
         for (int i = 0; i < nomiBatteri.size(); i++) {
-            if (tempiEsecuzione[i] / NUMEROBATTERIINIZIALI< 2000)
-                System.out.println(tempiEsecuzione[i] / NUMEROBATTERIINIZIALI + "\tns OK (" + nomiBatteri.get(i) + ')');
+            if (tempiEsecuzione[i] / (NUMEROBATTERIINIZIALI * ITERATION) < 4000)
+                System.out.println(tempiEsecuzione[i] / (NUMEROBATTERIINIZIALI * ITERATION) + "\tns OK (" + nomiBatteri.get(i) + ')');
             else
-                System.out.println(tempiEsecuzione[i] / NUMEROBATTERIINIZIALI + "\tns KO (" + nomiBatteri.get(i) + ')');
+                System.out.println(tempiEsecuzione[i] / (NUMEROBATTERIINIZIALI * ITERATION) + "\tns KO (" + nomiBatteri.get(i) + ')');
         }
         values = new LinkedList <> ();
         //Creazione della lista dei nomi ed il numero dei batteri nella barra grafica
         for (int i = 0; i < nomiBatteri.size(); i++) {
             values.add(new javax.swing.JLabel(nomiBatteri.get(i) + " " + numeroBatteri.get(nomiBatteri.get(i))));
             values.get(i).setForeground(coloreBatteri.get(nomiBatteri.get(i)));
+            values.get(i).setFont(new Font("Arial", Font.BOLD, 20));
             this.jPanelResult.add(values.get(i));
         }
     }
 
     /**
-     * 
+     *
      * @return numero dei batteri di ciascuno tipo all'inizio della simulazione
      */
     public static int getNumeroBatteriIniziali() {
         return mainForm.NUMEROBATTERIINIZIALI;
     }
-    
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -269,7 +280,7 @@ public class mainForm extends javax.swing.JFrame {
         /* Set the Nimbus look and feel */
         /* editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) "
          * If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html
          */
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
@@ -279,7 +290,7 @@ public class mainForm extends javax.swing.JFrame {
                 }
             }
         } catch (ClassNotFoundException | InstantiationException
-                | IllegalAccessException | javax.swing.UnsupportedLookAndFeelException ex) {
+                 | IllegalAccessException | javax.swing.UnsupportedLookAndFeelException ex) {
             java.util.logging.Logger.getLogger(mainForm.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
@@ -291,9 +302,9 @@ public class mainForm extends javax.swing.JFrame {
             try {
                 new mainForm().setVisible(true);
             } catch (ClassNotFoundException | NoSuchMethodException
-                    | InstantiationException | IllegalAccessException
-                    | IllegalArgumentException | InvocationTargetException
-                    | IOException | URISyntaxException ex) {
+                     | InstantiationException | IllegalAccessException
+                     | IllegalArgumentException | InvocationTargetException
+                     | IOException | URISyntaxException ex) {
                 Logger.getLogger(mainForm.class.getName()).log(Level.SEVERE, null, ex);
             }
         });
