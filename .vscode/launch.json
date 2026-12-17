@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Batteri (JavaFX)",
+      "request": "launch",
+      "mainClass": "main.mainForm",
+      "vmArgs": "--enable-native-access=javafx.graphics"
+    }
+  ]
+}

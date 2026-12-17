@@ -4,14 +4,47 @@ L'obiettivo di ogni gruppo è creare un batterio capace di sopravvivere sul camp
 
 ## Requisiti e avvio
 
-Il progetto usa JDK 25, JavaFX 25 e Maven. Aprire in IntelliJ la cartella che contiene `pom.xml` e importare il progetto Maven. In IntelliJ si può eseguire `main.mainForm`; da terminale l'arena si avvia con:
+Il progetto richiede un JDK 25 e usa JavaFX 25 con Maven. È incluso Maven Wrapper: non serve installare Maven; al primo avvio scarica Maven 3.9.16 e, se necessario, le dipendenze nella cache dell'utente. È necessaria una connessione Internet per il primo avvio.
 
-```bash
-mvn clean javafx:run
-```
+### IntelliJ IDEA
+
+Aprire in IntelliJ la cartella che contiene `pom.xml` e importare il progetto Maven. Per avviare l'arena si può eseguire `main.mainForm`.
 
 `mainForm` è il punto di ingresso standard; la finestra JavaFX viene avviata da `BatteriApplication`.
 La configurazione del modulo JavaFX è in `src/module-info.java` e non va modificata per aggiungere batteri: le classi degli studenti restano nel package `children`.
+
+### VS Code e riga di comando su Linux
+
+Installare un JDK 25 e impostare `JAVA_HOME` nel terminale da cui si avvia VS Code o si eseguono i comandi:
+
+```bash
+export JAVA_HOME="/percorso/al/jdk-25"
+export PATH="$JAVA_HOME/bin:$PATH"
+java -version
+```
+
+Aprire in VS Code la cartella del progetto e installare l'estensione consigliata **Extension Pack for Java**. Dopo l'import Maven, usare la configurazione **Batteri (JavaFX)** nella vista Run and Debug. Per compilare o avviare dal terminale integrato o da una shell:
+
+```bash
+./mvnw clean package
+./mvnw javafx:run
+```
+
+Gli stessi comandi funzionano anche da riga di comando senza VS Code; Maven Wrapper scarica Maven nella cache dell'utente. Se VS Code non rileva il JDK, selezionare JDK 25 con il comando **Java: Configure Java Runtime**.
+
+### Windows PowerShell
+
+Installare un JDK 25 e impostare `JAVA_HOME` al percorso della sua cartella principale (non alla sottocartella `bin`):
+
+```powershell
+$env:JAVA_HOME = 'C:\percorso\al\jdk-25'
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+java -version
+.\mvnw.cmd clean package
+.\mvnw.cmd javafx:run
+```
+
+In VS Code aprire la cartella del progetto e usare la stessa configurazione **Batteri (JavaFX)**.
 
 Le classi degli studenti vanno nel package `children` sotto `src/children`. L'arena carica le classi concrete compilate che trova direttamente in quel package; ogni classe deve avere un costruttore pubblico senza argomenti.
 
