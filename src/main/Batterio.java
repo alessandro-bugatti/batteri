@@ -89,8 +89,12 @@ abstract public class Batterio implements Cloneable {
      * @param food
      */
     public final static void setFood(Food food) {
-        if (Batterio.food == null)
+        if (food == null) {
+            throw new IllegalArgumentException("Food cannot be null");
+        }
+        if (Batterio.food == null) {
             Batterio.food = food;
+        }
     }
   
     /**
@@ -113,10 +117,10 @@ abstract public class Batterio implements Cloneable {
      * @return True se è fecondo, false altrimenti
      */
     public final boolean isReadyForCloning() {
-        if (loopsForCloning == 0 && health > GOOD_HEALTH) {
-			loopsForCloning = REPRODUCTIVE_LOOPS;
-			return true;
-		}
+        if (loopsForCloning <= 0 && health > GOOD_HEALTH) {
+            loopsForCloning = REPRODUCTIVE_LOOPS;
+            return true;
+        }
         return false;
     }
     /**
@@ -124,10 +128,7 @@ abstract public class Batterio implements Cloneable {
      * @return True se è morto, false altrimenti
      */
     public final boolean isDead() {
-        if (health < 1 || age < 1)
-            return true;
-        else
-            return false;
+        return health < 1 || age < 1;
     }
     /**
      * Esegue il batterio
@@ -147,10 +148,16 @@ abstract public class Batterio implements Cloneable {
         this.age--; //Il batterio invecchia
         //Diminuisce la sua salute in funzione dello spostamento effettuato secondo una metrica di Euclide modificata
         //https://it.wikipedia.org/wiki/Geometria_del_taxi
-        int effort = (int)Math.abs(Math.pow(getX() - xPrevious, EXP_COST)) + (int)Math.abs(Math.pow(getY() - yPrevious, EXP_COST));
+        long deltaX = Math.abs((long) getX() - xPrevious);
+        long deltaY = Math.abs((long) getY() - yPrevious);
+        int effortX = (int) Math.pow(deltaX, EXP_COST);
+        int effortY = (int) Math.pow(deltaY, EXP_COST);
+        int effort = effortX > Integer.MAX_VALUE - effortY
+                ? Integer.MAX_VALUE
+                : effortX + effortY;
         health -= effort;
         //Diminuisce il tempo per la riproduzione, solo se si è mosso, altrimenti no
-        if (effort != 0) {
+        if (effort != 0 && loopsForCloning > 0) {
             loopsForCloning--;
         }
     }

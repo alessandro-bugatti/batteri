@@ -1,41 +1,49 @@
 # Batteri
 
-L'obiettivo di ogni gruppo è quello di creare il batterio più forte sul campo, ogni batterio creato deve essere una classe che estende la classe astratta main.Batterio
+L'obiettivo di ogni gruppo è creare un batterio capace di sopravvivere sul campo e raggiungere il cibo prima degli avversari. Ogni strategia è una classe che estende `main.Batterio`.
+
+## Requisiti e avvio
+
+Il progetto usa JDK 25, JavaFX 25 e Maven. Aprire in IntelliJ la cartella che contiene `pom.xml` e importare il progetto Maven. In IntelliJ si può eseguire `main.mainForm`; da terminale l'arena si avvia con:
+
+```bash
+mvn clean javafx:run
+```
+
+`mainForm` è il punto di ingresso standard; la finestra JavaFX viene avviata da `BatteriApplication`.
+
+Le classi degli studenti vanno nel package `children` sotto `src/children`. L'arena carica le classi concrete compilate che trova direttamente in quel package; ogni classe deve avere un costruttore pubblico senza argomenti.
 
 ## Regole
 
-Si definisce un limite massimo in ns (nano secondi) che ogni batterio può impiegare nel suo metodo move(), se un batterio supera questo limite viene squalificato perchè troppo esoso di tempo
+- Ogni batterio esegue `move()` a ogni aggiornamento della simulazione. La salute diminuisce in base allo spostamento e all'età; mangiare cibo aumenta la salute.
+- La salute e i cicli trascorsi determinano quando un batterio può riprodursi. I cloni iniziano con nuovi valori di età, salute e cicli riproduttivi.
+- La gara usa la distribuzione `SQUARE`; l'arena genera altro cibo durante la simulazione.
+- Un'eccezione lanciata da `move()` uccide il batterio che l'ha generata.
 
-(La misurazione non è sempre precisa al 100% perciò si possono verificare misurazioni errate da entrambi i lati)
-
-Questa è l'unica regola che è necessario valutare manualmente, tutte le altre sono scritte nel codice dell'arena e non possono venire superate
+Prima dell'avvio l'arena crea 100 esemplari temporanei per tipo e misura una chiamata a `run()` per ciascuno, che include `move()` e il lavoro comune di `Batterio`. Mostra in console la media, il massimo e un'indicazione `OK`/`KO` rispetto alla soglia media di 4000 ns. È una stima indicativa, sensibile alla JVM, alla macchina e allo stato del batterio: non è una sandbox, non interrompe codice lento e non esclude automaticamente una classe in base al tempo. Un metodo molto lento o infinito può bloccare anche questa fase preliminare; la valutazione della strategia e del rispetto del limite resta quindi manuale. Gli esemplari usati per la misura non fanno parte della popolazione iniziale, anche se eventuali effetti su campi `static` definiti dagli studenti non possono essere isolati.
 
 ## Vittoria
 
-Il vincitore sarà decretato al termine della simulazione come l'unico batterio sopravvissuto od il batterio sopravvissuto con quantità maggiori tra quelli ancora in vita.
+La simulazione si arresta quando, in una gara iniziata con più tipi, ne rimane uno solo, oppure quando non sopravvive nessun batterio. Con un solo tipo iniziale si può usare Stop per terminare la simulazione. Se la gara viene fermata manualmente, il vincitore è il tipo con più esemplari ancora vivi.
 
-## Metodi
+## Metodi da implementare
 
-Il metodo principale è **move()**, dentro di esso bisogna implementare la strategia migliore affinché raggiunga il cibo prima degli avversari, cosi da sopravvivere più a lungo e riprodursi
+Il metodo principale è `move()`: qui si definisce la strategia per cercare e raggiungere il cibo.
 
-I metodi secondari sono **il costruttore** e **clone()** che possono (o meno) implementare strategie più efficienti per essere i più competitivi possibile
+```java
+package children;
 
-## Consigli
+import main.Batterio;
 
-Nel costruttore si può definire la posizione iniziale dei batteri
+public class MioBatterio extends Batterio {
+    @Override
+    protected void move() {
+        // Strategia di movimento
+    }
+}
+```
 
-La gara viene fatta utilizzando la distribuzione "square" quindi è l'unica su cui bisogna focalizzarsi
+Costruttore e `clone()` sono facoltativi e possono essere ridefiniti per personalizzare la strategia. `children.Dumb` è un esempio minimale. Per informazioni sul campo e sullo stato del batterio si possono consultare le API di `main.Batterio`, `main.Food` e `main.mainForm`; quest'ultima mantiene il metodo statico `getNumeroBatteriIniziali()`.
 
-Si possono utilizzare i metodi (statici) delle classi:
-
-- main.Batterio
-
-- main.Food
-
-- main.mainForm
-
-per avere più dati sull'arena e potersi muovere con più "intelligenza"
-
-è completamente inutile modificare le altre classi del progetto siccome verranno utilizzate quelle di defaut, modificandole si otterranno vantaggi solo nella propria simulazione.
-
-
+Per la gara si dovrebbero modificare le classi del proprio package `children`, non le regole comuni dell'arena.

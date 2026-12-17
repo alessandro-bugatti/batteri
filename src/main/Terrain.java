@@ -1,80 +1,124 @@
 package main;
 
-import java.awt.Color;
-import java.awt.Graphics;
-import java.util.HashMap;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
 import java.util.Iterator;
 import java.util.LinkedList;
-import javax.swing.JPanel;
+import java.util.Map;
 
 /**
- * Classe che rappresenta il terreno di gara
- *
- * @author Alessandro Bugatti
- * @version 0.1
+ * Rappresenta il terreno e separa l'avanzamento della simulazione dal disegno.
  */
-public class Terrain extends JPanel {
+public class Terrain extends Canvas {
+
+    private static final Color[] COLORS = {
+        Color.RED,
+        Color.BLUE,
+        Color.rgb(85, 104, 50),
+        Color.BLACK,
+        Color.MAGENTA,
+        Color.rgb(255, 117, 20),
+        Color.CYAN,
+        Color.GREEN,
+        Color.YELLOW,
+        Color.DARKGRAY,
+        Color.GRAY,
+        Color.LIGHTGRAY
+    };
 
     private final Color sfondo;
     private final LinkedList<Batterio> batteri;
-    private final HashMap<String, Integer> numeroBatteri;
-    private final HashMap<String, Color> coloreBatteri;
+    private final Map<String, Integer> numeroBatteri;
+    private final Map<String, Color> coloreBatteri;
 
     public Terrain(
-            LinkedList<Batterio> l,
-            Color s,
-            HashMap<String, Integer> numeroBatteri,
-            HashMap<String, Color> coloreBatteri
+            LinkedList<Batterio> batteri,
+            Color sfondo,
+            Map<String, Integer> numeroBatteri,
+            Map<String, Color> coloreBatteri
     ) {
-        batteri = l;
-        sfondo = s;
+        super(Food.getWidth(), Food.getHeight());
+        this.batteri = batteri;
+        this.sfondo = sfondo;
         this.numeroBatteri = numeroBatteri;
         this.coloreBatteri = coloreBatteri;
     }
 
-    @Override
-    public void paintComponent(Graphics g) {
-        //colorare lo sfondo
-        g.setColor(sfondo);
-        g.fillRect(0, 0, this.getWidth(), this.getHeight());
-        LinkedList<Batterio> babies = new LinkedList<>(); //lista di batteri nati durante questo ciclo
+    static Color colorForIndex(int index) {
+        if (index < COLORS.length) {
+            return COLORS[index];
+        }
+        return Color.hsb((index * 137.508) % 360, 0.85, 0.8);
+    }
+
+    public void advanceSimulation() {
+        LinkedList<Batterio> babies = new LinkedList<>();
         for (Iterator<Batterio> i = batteri.iterator(); i.hasNext();) {
             Batterio batterio = i.next();
-            g.setColor(sfondo);
-            g.fillRect(batterio.getX(), batterio.getY(), 5, 5);
             batterio.run();
             String bacteriaType = batterio.getClass().getSimpleName();
             if (batterio.isDead()) {
-                numeroBatteri.put(bacteriaType, numeroBatteri.get(bacteriaType) - 1);
+                changePopulation(bacteriaType, -1);
                 i.remove();
             } else if (batterio.isReadyForCloning()) {
                 try {
-                    int xp = batterio.x, yp = batterio.y;
-                    Batterio clone = (Batterio) batterio.clone();
-                    //recupera il tipo del figlio perché non è obbligatorio creare figli dello stesso tipo del padre
+                    Batterio clone = batterio.clone();
+                    if (clone == null) {
+                        throw new IllegalStateException(bacteriaType + " returned a null clone");
+                    }
+                    clone.x = batterio.x;
+                    clone.y = batterio.y;
                     String cloneType = clone.getClass().getSimpleName();
-                    //evitare che il padre si muova durante la fase di clonazione senza consumare salute
-                    batterio.x = xp; batterio.y = yp;
-                    //il figlio possiederà le stesse coordinate del padre
-                    clone.x = xp; clone.y = yp;
+                    ensureSpecies(cloneType);
                     babies.add(clone);
-                    numeroBatteri.put(cloneType, numeroBatteri.get(cloneType) + 1);
-                } catch (Exception e) {
-                    System.out.println(e + " ("+ bacteriaType + " during cloning)");
+                    changePopulation(cloneType, 1);
+                } catch (CloneNotSupportedException e) {
+                    System.err.println(e + " (" + bacteriaType + " during cloning)");
                 }
-            } else {
-                //Ridisegnare il batterio
-                g.setColor(coloreBatteri.get(bacteriaType));
-                g.fillRect(batterio.getX(), batterio.getY(), 3, 3);
             }
         }
         batteri.addAll(babies);
-        //Ridisegna il cibo a ogni ciclo
-        g.setColor(Color.GREEN);
-        for (int i = 0; i < Food.getWidth(); i++) {
-            for (int j = 0; j < Food.getHeight(); j++) {
-                if (Food.isFood(i, j)) {
-                    g.fillRect(i, j, 2, 2);
+    }
+
+    private void ensureSpecies(String bacteriaType) {
+        if (!numeroBatteri.containsKey(bacteriaType)) {
+            numeroBatteri.put(bacteriaType, 0);
+        }
+        if (!coloreBatteri.containsKey(bacteriaType)) {
+            coloreBatteri.put(bacteriaType, colorForIndex(coloreBatteri.size()));
+        }
+    }
+
+    private void changePopulation(String bacteriaType, int change) {
+        ensureSpecies(bacteriaType);
+        int population = numeroBatteri.get(bacteriaType) + change;
+        if (population < 0) {
+            throw new IllegalStateException("Negative population for " + bacteriaType);
+        }
+        numeroBatteri.put(bacteriaType, population);
+    }
+
+    public void render() {
+        GraphicsContext graphics = getGraphicsContext2D();
+        graphics.setFill(sfondo);
+        graphics.fillRect(0, 0, getWidth(), getHeight());
+
+        for (Batterio batterio : batteri) {
+            String bacteriaType = batterio.getClass().getSimpleName();
+            Color color = coloreBatteri.get(bacteriaType);
+            if (color == null) {
+                throw new IllegalStateException("No color registered for " + bacteriaType);
+            }
+            graphics.setFill(color);
+            graphics.fillRect(batterio.getX(), batterio.getY(), 3, 3);
+        }
+
+        graphics.setFill(Color.GREEN);
+        for (int x = 0; x < Food.getWidth(); x++) {
+            for (int y = 0; y < Food.getHeight(); y++) {
+                if (Food.isFood(x, y)) {
+                    graphics.fillRect(x, y, 2, 2);
                 }
             }
         }

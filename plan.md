@@ -6,7 +6,7 @@ Rendere il progetto più chiaro e affidabile senza snaturare l'esercizio: gli st
 
 La migrazione grafica deve sostituire Swing con JavaFX senza cambiare le regole del gioco. Il progetto viene sviluppato con IntelliJ e usa Maven: `pom.xml` nella root sarà la configurazione di build di riferimento. Preservare i settaggi esistenti in `.idea/`, non ricreare `nbproject/` e verificare se l'attuale `build.xml` è solo un residuo della configurazione NetBeans. Non introdurre librerie o tecniche avanzate non necessarie; verificare il livello Java prima di scegliere dipendenze e sintassi.
 
-## Quadro attuale
+## Quadro iniziale (prima dell'implementazione)
 
 - `Batterio` contiene lo stato e le regole comuni: movimento, consumo di cibo, salute, età, costo dello spostamento e riproduzione.
 - `Food` fornisce il terreno e il cibo; l'avvio attuale usa la distribuzione `SQUARE`.
