@@ -11,6 +11,7 @@ mvn clean javafx:run
 ```
 
 `mainForm` è il punto di ingresso standard; la finestra JavaFX viene avviata da `BatteriApplication`.
+La configurazione del modulo JavaFX è in `src/module-info.java` e non va modificata per aggiungere batteri: le classi degli studenti restano nel package `children`.
 
 Le classi degli studenti vanno nel package `children` sotto `src/children`. L'arena carica le classi concrete compilate che trova direttamente in quel package; ogni classe deve avere un costruttore pubblico senza argomenti.
 

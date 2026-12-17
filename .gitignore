@@ -7,3 +7,6 @@ nbdist/
 nbactions.xml
 nb-configuration.xml
 out/
+
+# Maven build output
+/target/
